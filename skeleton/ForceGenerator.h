@@ -288,4 +288,50 @@ private:
 };
 
 
+class BuoyancyForceGenerator : public ForceGenerator
+{
+public:
+	BuoyancyForceGenerator(float surface_y,float depth, float volume, float liquid_density) :
+		surface_y(surface_y),depth(depth), volume(volume), liquid_density(liquid_density)
+	{
+		center = physx::PxTransform(Vector3D(0,surface_y/2,0));
+		physx::PxShape* shape = CreateShape(physx::PxBoxGeometry(200,depth,200));
+		center_mark = new RenderItem(shape, &center, Color(0, 0, 1, 1));
+	};
+
+	Force AddForce(Particle* particle,float dt) override
+	{
+		float particle_height = particle->transform.p.y;
+
+		Force force{};
+
+		if (particle_height >= surface_y)
+		{
+			return force;
+		}
+
+		if (particle_height <= surface_y - depth)
+		{
+			force.y = liquid_density * volume;
+			return force;
+		}
+
+		force.y = liquid_density * volume * (particle_height - depth - surface_y) / 2 * depth;
+
+		return force;
+
+	}
+
+private:
+	float depth{};
+	float volume{};
+	float liquid_density{};
+	float surface_y; // suponiendo que van hacia abajo
+	bool gravity_enabled = true;
+	GravityForceGenerator gravity;
+	RenderItem* center_mark = nullptr;
+	physx::PxTransform center;
+};
+
+
 

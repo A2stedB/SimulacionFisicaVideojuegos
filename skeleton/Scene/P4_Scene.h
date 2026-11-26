@@ -14,27 +14,36 @@ public:
 
     void init() override
     {
-        Particle* p1 = new Particle(shape,Position(15,0,0),BLUE);
-        p1->mass = 10;
+        //Particle* p1 = new Particle(shape,Position(15,0,0),BLUE);
+        //p1->mass = 10;
 
-        Particle* p2 = new Particle(shape, Position(-10, 0, 0), BLUE);
-        p2->mass = 2;
+        //Particle* p2 = new Particle(shape, Position(-10, 0, 0), BLUE);
+        //p2->mass = 2;
 
-        //SpringForceGenerator* f1 = new AnchorSpringFG(1,10,Position(0,0,0));
-        //GravityForceGenerator* gravity = new GravityForceGenerator();
-        SpringForceGenerator* f1 = new SpringForceGenerator(100, 10, p1);
-        SpringForceGenerator* f2 = new SpringForceGenerator(100, 10, p2);
+        ////SpringForceGenerator* f1 = new AnchorSpringFG(1,10,Position(0,0,0));
+        ////GravityForceGenerator* gravity = new GravityForceGenerator();
+        //SpringForceGenerator* f1 = new SpringForceGenerator(100, 10, p1);
+        //SpringForceGenerator* f2 = new SpringForceGenerator(100, 10, p2);
 
-        force_generators.push_back(f1);
-        //force_generators.push_back(gravity);
-        force_generators.push_back(f2);
+        //force_generators.push_back(f1);
+        ////force_generators.push_back(gravity);
+        //force_generators.push_back(f2);
+
+        //particles.push_back(p1);
+        //particles.push_back(p2);
+        //forces.push_back(Force());
+        //forces.push_back(Force());
+
+        BuoyancyForceGenerator* water = new BuoyancyForceGenerator(10, 10, 100, 10);
+        GravityForceGenerator* gravity = new GravityForceGenerator();
+        force_generators.push_back(water);
+        force_generators.push_back(gravity);
+
+        Particle* p1 = new Particle(shape,Position(0,15,0),RED);
+        p1->mass = 1;
 
         particles.push_back(p1);
-        particles.push_back(p2);
         forces.push_back(Force());
-        forces.push_back(Force());
-
-
     }
 
     void update(double dt) override
@@ -100,5 +109,5 @@ private:
     std::vector<ForceGenerator*> force_generators{};
     std::vector<Particle*> particles{};
     std::vector<Force> forces{};
-    physx::PxShape* shape = CreateShape(physx::PxSphereGeometry(1.0f));
+    physx::PxShape* shape = CreateShape(physx::PxSphereGeometry(3.0f));
 };
