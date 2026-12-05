@@ -4,6 +4,7 @@
 #include "Helper.h"
 #include <PxPhysicsAPI.h>
 #include <cmath>
+#include <string>
 
 struct BoxVolume 
 {
@@ -234,6 +235,8 @@ public:
 
 	}
 
+	//void set
+
 
 
 	Force AddForce(Particle* particle, float dt) override
@@ -281,6 +284,7 @@ public:
 		SpringForceGenerator(k, resting_length, nullptr)
 	{
 		other = new Particle(shape, anchor_position, YELLOW);
+		//b_c = 2 * std::sqrtf(k*);
 	};
 
 private:
@@ -294,25 +298,27 @@ public:
 	BuoyancyForceGenerator(float surface_y,float depth, float volume, float liquid_density) :
 		surface_y(surface_y),depth(depth), volume(volume), liquid_density(liquid_density)
 	{
-		center = physx::PxTransform(Vector3D(0,surface_y/2,0));
-		physx::PxShape* shape = CreateShape(physx::PxBoxGeometry(200,depth,200));
+		center = physx::PxTransform(Vector3D(0,surface_y,0));
+		physx::PxShape* shape = CreateShape(physx::PxBoxGeometry(100,depth,100));
 		center_mark = new RenderItem(shape, &center, Color(0, 0, 1, 1));
 	};
 
 	Force AddForce(Particle* particle,float dt) override
 	{
-		float particle_height = particle->transform.p.y;
+		const float particle_height = particle->transform.p.y;
 
 		Force force{};
 
-		if (particle_height >= surface_y)
+		if (particle_height >= surface_y) // si esta mas alto que el superficie
 		{
+			std::cout << force << std::endl;
 			return force;
 		}
 
 		if (particle_height <= surface_y - depth)
 		{
 			force.y = liquid_density * volume;
+			std::cout << "Max depth:" << force.y << std::endl;
 			return force;
 		}
 
@@ -328,7 +334,7 @@ private:
 	float liquid_density{};
 	float surface_y; // suponiendo que van hacia abajo
 	bool gravity_enabled = true;
-	GravityForceGenerator gravity;
+	float b_c{};
 	RenderItem* center_mark = nullptr;
 	physx::PxTransform center;
 };

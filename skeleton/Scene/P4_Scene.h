@@ -34,13 +34,13 @@ public:
         //forces.push_back(Force());
         //forces.push_back(Force());
 
-        BuoyancyForceGenerator* water = new BuoyancyForceGenerator(10, 10, 100, 10);
+        BuoyancyForceGenerator* water = new BuoyancyForceGenerator(10, 1, 150, 1);
         GravityForceGenerator* gravity = new GravityForceGenerator();
         force_generators.push_back(water);
         force_generators.push_back(gravity);
 
         Particle* p1 = new Particle(shape,Position(0,15,0),RED);
-        p1->mass = 1;
+        p1->mass = 2;
 
         particles.push_back(p1);
         forces.push_back(Force());
@@ -60,6 +60,7 @@ public:
 
                 forces[i] += generator->AddForce(particle, dt);
             }
+
 
             //particle->acceleration = forces[i] / particle->mass;
             //particle->Integrate(dt, IntegrationType::Symplectic_Euler);

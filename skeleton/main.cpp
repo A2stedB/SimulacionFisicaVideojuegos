@@ -28,6 +28,9 @@
 #include "Scene/P3_Scene.h"
 #include "Scene/P4_Scene.h"
 
+#include "Practica5/EscenaSolidosRigidos.h" 
+#include "Practica5/EjerciciosCuaterniones.h" 
+
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
 
@@ -38,6 +41,9 @@ std::string display_text = "This is a test";
 
 
 using namespace physx;
+
+EscenaSolidosRigidos   gEscenaP5;
+EjerciciosCuaterniones gEjerciciosP5;
 
 PxDefaultAllocator		gAllocator;
 PxDefaultErrorCallback	gErrorCallback;
@@ -101,6 +107,9 @@ void initPhysics(bool interactive)
 	sceneDesc.filterShader = contactReportFilterShader;
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
+
+	gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
 	SceneManager::instance().registerScene<P0S_Scene>("EscenePractica0");
@@ -131,6 +140,7 @@ void stepPhysics(bool interactive, double t)
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
+		gEscenaP5.update(static_cast<float>(gFixedTimestep));
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 
 		// fetchResults(true) bloquea el hilo de renderizado hasta que la física termine.
@@ -147,7 +157,9 @@ void stepPhysics(bool interactive, double t)
 void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
-	 
+
+	gEscenaP5.cleanup();
+	gEjerciciosP5.cleanup();
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
 		gScene->release();
@@ -194,6 +206,8 @@ void keyPress(unsigned char key, const PxTransform& camera)
 	PX_UNUSED(camera);
 
 	SceneManager::instance().keyPress(key, camera);
+	gEscenaP5.keyPress(key);
+	gEjerciciosP5.keyPress(key);
 }
 
 void onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
