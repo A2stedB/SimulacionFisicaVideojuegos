@@ -62,7 +62,7 @@ int main()
                 Projectile::Data proj_data;
                 proj_data.mass = 0.01f;
                 proj_data.particle_data.acceleration = Acceleration{ 0.0f,-9.8f,0.0f };
-                proj_data.particle_data.position = Position(camera.position.x,camera.position.y,camera.position.z);
+                proj_data.particle_data.position = Position(camera.position.x, camera.position.y, camera.position.z);
 
                 Vector3D camera_front = Vector3D(m.m2, m.m6, m.m10) * -1;
                 proj_data.particle_data.velocity = Velocity(camera_front * 10);
@@ -100,12 +100,12 @@ int main()
 
             BeginMode3D(camera);
 
-            DrawCube(Vector3{0,0,0}, 2.0f, 2.0f, 2.0f, RED);
+            DrawCube(Vector3{ 0,0,0 }, 2.0f, 2.0f, 2.0f, RED);
             DrawCubeWires(Vector3{ 0,0,0 }, 2.0f, 2.0f, 2.0f, MAROON);
 
             DrawGrid(10, 1.0f);
 
-            DrawSphere(Vector3{par.position.x,par.position.y,par.position.z}, 1.0f, BLUE);
+            DrawSphere(Vector3{ par.position.x,par.position.y,par.position.z }, 1.0f, BLUE);
 
             {
 

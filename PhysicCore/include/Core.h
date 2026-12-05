@@ -1,4 +1,6 @@
-#pragma once
+﻿#pragma once
+
+//#define API __declspec(dllexport)
 
 constexpr double FixedTimestep = 1.0f / 60.0f;
 

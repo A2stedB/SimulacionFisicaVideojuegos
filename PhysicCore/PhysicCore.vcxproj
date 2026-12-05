@@ -26,10 +26,11 @@
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <VcpkgConfiguration Condition="'$(Configuration)'=='Debug'">Debug</VcpkgConfiguration>
     <VcpkgConfiguration Condition="'$(Configuration)'=='Release'">Release</VcpkgConfiguration>
+    <ProjectName>PhysicCore</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='debug|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <PlatformToolset>v143</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='checked|x64'" Label="Configuration">
@@ -60,10 +61,10 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='debug|x64'">
-    <OutDir>..\bin\experimental</OutDir>
-    <IntDir>..\bin\tmps\experimental</IntDir>
-    <TargetExt>.exe</TargetExt>
-    <TargetName>$(ProjectName)DEBUG</TargetName>
+    <OutDir>$(ProjectDir)..\bin\$(ProjectName)\</OutDir>
+    <IntDir>$(ProjectDir)..\bin\tmps\$(ProjectName)\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <TargetName>$(ProjectName)-DEBUG</TargetName>
     <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
     <CodeAnalysisRules />
     <CodeAnalysisRuleAssemblies />
@@ -78,7 +79,7 @@
       <BasicRuntimeChecks>UninitializedLocalUsageCheck</BasicRuntimeChecks>
       <AdditionalOptions>/MP /Wall /wd4514 /wd4820 /wd4127 /wd4710 /wd4711 /wd4435 /wd4577 /wd4464 /wd4350 /wd4668 /wd4365 /wd4548 /d2Zi+ /p:VcpkgConfiguration=Debug</AdditionalOptions>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(PHYSXPATH)/PxShared/include;$(PHYSXPATH)/PxShared/src/foundation/include;$(PHYSXPATH)/PxShared/src/fastxml/include;../common/Graphics/include/win32/GL;../common/PhysX-3.4/PhysX_3.4/Include;../common/PhysX-3.4/PxShared/include;../common/PhysX-3.4/PxShared/src/foundation/include;../common/PhysX-3.4/PxShared/src/fastxml/include;$(ProjectDir);$(ProjectDir)..\lib\raylib-6.2_win64_msvc16\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PHYSXPATH)/PxShared/include;$(PHYSXPATH)/PxShared/src/foundation/include;$(PHYSXPATH)/PxShared/src/fastxml/include;../common/Graphics/include/win32/GL;../common/PhysX-3.4/PhysX_3.4/Include;../common/PhysX-3.4/PxShared/include;../common/PhysX-3.4/PxShared/src/foundation/include;../common/PhysX-3.4/PxShared/src/fastxml/include;$(ProjectDir)include\;$(ProjectDir)..\lib\raylib-6.2_win64_msvc16\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_HAS_EXCEPTIONS=0;WIN32;WIN64;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;_WINSOCK_DEPRECATED_NO_WARNINGS;PHYSX_PROFILE_SDK;RENDER_SNIPPET;_DEBUG;_DEBUG;PX_DEBUG=1;PX_CHECKED=1;PX_NVTX=1;PX_SUPPORT_PVD=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ExceptionHandling>false</ExceptionHandling>
       <WarningLevel>Level4</WarningLevel>
@@ -93,7 +94,7 @@
     <Link>
       <AdditionalOptions>
       </AdditionalOptions>
-      <AdditionalDependencies>raylib.lib;raylibdll.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(PHYSXPATH)/PhysX_3.4/Common/lib/vc14win64;../common/lib/vc14win64;$(PHYSXPATH)/PxShared/lib/vc14win64;../common/Graphics/lib/win64/glut;$(PHYSXPATH)/PhysX_3.4/Lib/vc14win64;../common/PhysX-3.4/PhysX_3.4/Lib/vc14win64;../common/PhysX-3.4/PxShared/lib/vc14win64;../common/PhysX-3.4/PhysX_3.4/Common/lib/vc14win64;$(ProjectDir)..\lib\raylib-6.2_win64_msvc16\lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ProgramDatabaseFile>$(TargetDir)\$(TargetName).pdb</ProgramDatabaseFile>
       <SubSystem>Console</SubSystem>
@@ -261,24 +262,14 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="ParticleExperimental.cpp" />
+    <ClCompile Include="src\ParticleExperimental.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Core.h" />
-    <ClInclude Include="Distribution.h" />
-    <ClInclude Include="ParticleExperimental.h" />
-    <ClInclude Include="Scene.h" />
+    <ClInclude Include="include\Core.h" />
+    <ClInclude Include="include\Distribution.h" />
+    <ClInclude Include="include\ParticleExperimental.h" />
     <ClInclude Include="Scene\EmptyScene.h" />
-    <ClInclude Include="Scene\P0S_Scene.h" />
-    <ClInclude Include="Scene\P1_Scene.h" />
-    <ClInclude Include="Scene\P2_Scene.h" />
-    <ClInclude Include="Scene\P3_Scene.h" />
-    <ClInclude Include="Scene\P4_Scene.h" />
-    <ClInclude Include="Vector3D.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="packages.config" />
+    <ClInclude Include="include\Vector3D.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

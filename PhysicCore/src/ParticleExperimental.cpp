@@ -1,6 +1,6 @@
-#include <cmath>
+﻿#include <cmath>
 #include "ParticleExperimental.h"
-#include "core.h"
+#include "Core.h"
 
 namespace sim
 {
