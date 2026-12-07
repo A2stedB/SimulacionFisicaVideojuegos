@@ -34,7 +34,7 @@ public:
         //forces.push_back(Force());
         //forces.push_back(Force());
 
-        BuoyancyForceGenerator* water = new BuoyancyForceGenerator(10, 1, 150, 1);
+        BuoyancyForceGenerator* water = new BuoyancyForceGenerator(10, 1, 150, 0.5,2);
         GravityForceGenerator* gravity = new GravityForceGenerator();
         force_generators.push_back(water);
         force_generators.push_back(gravity);

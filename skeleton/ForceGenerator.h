@@ -235,9 +235,11 @@ public:
 
 	}
 
-	//void set
+	SpringForceGenerator(double k, double resting_length, Particle* other) :
+		k(k), resting_length(resting_length), other(other)
+	{
 
-
+	}
 
 	Force AddForce(Particle* particle, float dt) override
 	{
@@ -269,12 +271,16 @@ public:
 		Vector3D normalized = relative_position_vector.normalize(); // El vector relativo normalizado
 		Constant<float> delta_x = length - resting_length; // La diferencia del longitud respecto de la longitud de reposo
 
-		return Force(normalized * (delta_x * k));
+		Force result_force = Force(normalized * (delta_x * k));
+		result_force = result_force - shock_absorb_factor * particle->velocity;
+		return result_force;
 	}
 protected:
 	double k = 0;
 	double resting_length = 0;
 	Particle* other = nullptr;
+	float shock_absorb_factor{ 0 };
+	
 };
 
 class AnchorSpringFG : public SpringForceGenerator
@@ -303,6 +309,14 @@ public:
 		center_mark = new RenderItem(shape, &center, Color(0, 0, 1, 1));
 	};
 
+	BuoyancyForceGenerator(float surface_y,float depth, float volume, float liquid_density, float shock_absorb_factor) :
+		surface_y(surface_y),depth(depth), volume(volume), liquid_density(liquid_density),shock_absorb_factor(shock_absorb_factor)
+	{
+		center = physx::PxTransform(Vector3D(0,surface_y,0));
+		physx::PxShape* shape = CreateShape(physx::PxBoxGeometry(100,depth,100));
+		center_mark = new RenderItem(shape, &center, Color(0, 0, 1, 1));
+	};
+
 	Force AddForce(Particle* particle,float dt) override
 	{
 		const float particle_height = particle->transform.p.y;
@@ -312,17 +326,22 @@ public:
 		if (particle_height >= surface_y) // si esta mas alto que el superficie
 		{
 			std::cout << force << std::endl;
+			//force = force - 
+			force = force - shock_absorb_factor * particle->velocity;
 			return force;
 		}
 
 		if (particle_height <= surface_y - depth)
 		{
 			force.y = liquid_density * volume;
+			force = force - shock_absorb_factor * particle->velocity;
 			std::cout << "Max depth:" << force.y << std::endl;
 			return force;
 		}
 
 		force.y = liquid_density * volume * (particle_height - depth - surface_y) / 2 * depth;
+
+		force = force - shock_absorb_factor * particle->velocity;
 
 		return force;
 
@@ -337,6 +356,22 @@ private:
 	float b_c{};
 	RenderItem* center_mark = nullptr;
 	physx::PxTransform center;
+
+	/*
+		A mayor b, menos "rebote" da, como consecuencia la masa va "mas" lento
+		
+		cuando tiene un b muy pequeno, tiene mas rebote
+
+		En terminos de mates, la formula siempre disminuye un poco la fuerza que genera el muelle, el punto esta en la cantidad que resta
+		Suponiendo que la velocidad es uniforme(que no lo es), cuando el b es pequeno, la cantidad de fuerza restada es muy poco, por lo tanto
+		la fuerza resultante es se acerca mucho a la fuerza proporcionado por el muelle, pero un poquito menos
+
+		En cambio, si el b es muy grande, la fuerza restada a la fuerza proporcionado por el muelle es mayor, como consecuencia, la masa va "mas lento",
+		restanto gran parte de la fuerza proporcionado por el muelle.
+
+
+	*/
+	float shock_absorb_factor{ 0 };
 };
 
 
