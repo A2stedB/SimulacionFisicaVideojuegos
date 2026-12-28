@@ -262,12 +262,24 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\ParticleExperimental.cpp" />
+    <ClCompile Include="src\Config.cpp" />
+    <ClCompile Include="src\Distribution.cpp" />
+    <ClCompile Include="src\Vector3D.cpp" />
+    <ClCompile Include="src\World.cpp" />
+    <ClCompile Include="src\Particle_Generator.cpp" />
+    <ClCompile Include="src\Particle.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Core.h" />
+    <ClInclude Include="include\Config.h" />
+    <ClInclude Include="include\Foundation.h" />
     <ClInclude Include="include\Distribution.h" />
-    <ClInclude Include="include\ParticleExperimental.h" />
+    <ClInclude Include="include\Format.h" />
+    <ClInclude Include="include\Integration.h" />
+    <ClInclude Include="include\Particle.h" />
+    <ClInclude Include="include\Particle_System.h" />
+    <ClInclude Include="include\Particle_Generator.h" />
+    <ClInclude Include="include\Timer.h" />
+    <ClInclude Include="include\World.h" />
     <ClInclude Include="Scene\EmptyScene.h" />
     <ClInclude Include="include\Vector3D.h" />
   </ItemGroup>

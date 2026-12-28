@@ -1,13 +1,11 @@
 ﻿#pragma once
 #include <foundation/PxVec3.h>
-#include <iostream>
-#include <cmath>
 
-struct Vector3D
+class Vector3D
 {
 public:
 
-    Vector3D() : x{ 0 }, y{ 0 }, z{ 0 } {};
+    Vector3D() = default;
     Vector3D(float x,float y, float z):x{ x }, y{ y }, z{ z } {};
     Vector3D(const physx::PxVec3 pxVec3) : x{ pxVec3.x }, y{ pxVec3.y }, z{ pxVec3.z } {};
 
@@ -40,20 +38,11 @@ public:
         return *this;
     }
 
-    Vector3D operator*(const float scalar)
-    {
-        return Vector3D{ x*scalar,y*scalar,z*scalar };
+    Vector3D operator-() {
+        return Vector3D(-x, -y, -z );
     }
 
-    Vector3D operator+(const Vector3D b) {
-        return Vector3D{ x + b.x, y + b.y, z + b.z };
-    }
-
-    Vector3D operator-(const Vector3D b) {
-        return Vector3D{x - b.x, y - b.y, z - b.z};
-    }
-
-    Vector3D& operator+=(const Vector3D b) 
+    Vector3D& operator+=(const Vector3D& b) 
     {
         x += b.x;
         y += b.y;
@@ -61,38 +50,54 @@ public:
         return *this;
     }
 
-    Vector3D operator/(float scalar) const
+    Vector3D& operator/=(float scalar)
     {
-        return Vector3D{ x / scalar,y / scalar,z / scalar };
-    }
-
-    float module() const 
-    {
-        return std::sqrtf(x*x + y*y + z*z);
-    }
-
-    Vector3D normalize() const 
-    {
-        return *this / module();
+        x = x / scalar;
+        y = y / scalar;
+        z = z / scalar;
+        return *this;
     }
 
     operator physx::PxVec3() {
         return physx::PxVec3{x, y, z};
     }
 
+    float Module();
+    void Normalise();
 
-    //operator Vector3()
-    //{
-    //    return { x,y,z };
-    //}
 
 public:
-    float x, y, z;
+    float x{}, y{}, z{};
 };
 
-inline Vector3D operator*(const float scalar, Vector3D vec)
+inline Vector3D operator+(const Vector3D& a, const Vector3D& b) 
+{
+    return Vector3D{ a.x + b.x, a.y + b.y, a.z + b.z };
+}
+
+inline Vector3D operator-(const Vector3D& a,const Vector3D& b) 
+{
+    return Vector3D{ a.x - b.x, a.y - b.y, a.z - b.z };
+}
+
+inline Vector3D operator*(const Vector3D& vec,const float scalar)
 {
     return Vector3D{ vec.x * scalar,vec.y * scalar,vec.z * scalar };
+}
+
+inline Vector3D operator*(const Vector3D&& vec, const float scalar)
+{
+    return Vector3D{ vec.x * scalar,vec.y * scalar,vec.z * scalar };
+}
+
+inline Vector3D operator*(const float scalar, Vector3D& vec)
+{
+    return Vector3D{ vec.x * scalar,vec.y * scalar,vec.z * scalar };
+};
+
+inline Vector3D operator/(Vector3D&& vec, float scalar)
+{
+    return Vector3D{ vec.x / scalar,vec.y / scalar,vec.z / scalar };
 };
 
 inline float dot_product(const Vector3D& a, const Vector3D& b)
@@ -105,23 +110,13 @@ inline float dot_product(const Vector3D& a, const Vector3D& b)
 
 inline Vector3D cross_product(const Vector3D& a, const Vector3D& b)
 {
-    return Vector3D{
+    return Vector3D
+    {
         (a.y * b.z - a.z * b.y),
         (a.x * b.z - a.z * b.x),
         (a.x * b.y - a.y * b.x)
     };
 };
-
-inline std::ostream& operator<<(std::ostream& out, const Vector3D vec)
-{
-    out << "(x: " << vec.x << " , y: " << vec.y << " , z: " << vec.z << ")\n";
-    return out;
-}
-
-using Position = Vector3D;
-using Velocity = Vector3D;
-using Acceleration = Vector3D;
-using Force = Vector3D;
 //struct Velocity;
 //struct Acceleration;
 //struct Position;

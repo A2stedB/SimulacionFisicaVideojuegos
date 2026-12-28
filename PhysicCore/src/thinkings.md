@@ -1,3 +1,6 @@
+﻿### 12-12-2026
+`Particle::Data` no tiene sentido, puede que sea mejor para organizar, pero a la hora de modificar es una carga mental mas, habria que modificar el Data tambien
+
 ### 21-11-2026
 Que es una escena? La escena es "algo" donde agrupas los datos para diferenciar de otros, pueden ser los mismos tipos de datos, pero con diferentes informaciones?
 

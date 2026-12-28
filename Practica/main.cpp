@@ -1,31 +1,73 @@
 ﻿#include "raylib.h"
-#include "ParticleExperimental.h"
-#include <vector>
+#include "Particle.h"
+#include "World.h"
+//#include <vector>
+
+using Projectile = sim::Particle;
 
 namespace
 {
     using namespace sim;
-    Particle par;
-    Particle::Data par_data;
+    //Particle par = {};
+    //Particle::Data par_data;
 
     //Projectile proj;
     //Projectile::Data proj_data;
 
     //bool render_proj = false;
 
-    std::vector<Particle> vector_particle = std::vector<Particle>();
-    std::vector<Projectile> vector_projectile = std::vector<Projectile>();
+    //std::vector<Particle> vector_particle = std::vector<Particle>();
+    //std::vector<Projectile> vector_projectile = std::vector<Projectile>();
+
+    //ParticleGenerator generator = {};
+
+    sim::World world1 = {};
 };
+
+// All this can go into separate file???
+// A file is a "Scene"?
+
+void draw_particles() 
+{
+    for (int i = 0; i < world1.num_particle; ++i) 
+    {
+        Particle* particle = world1.GetParticle(i);
+        const Position& pos = particle->position;
+        DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 0.5f, RED);
+    }
+    //for (int i = 0; i < World::NumParticle(); ++i) 
+    //{
+    //    Particle* particle = World::GetParticle(i);
+    //    const Position& pos = particle->position;
+    //    DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 0.5f, RED);
+    //}
+
+    //for (Projectile& projectile : vector_projectile)
+    //{
+    //    const Position& pos = projectile.position;
+    //    DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 0.5f, RED);
+    //}
+}
+
+void SetUpWorld1() 
+{
+    world1.Initialise();
+}
+
+void ShutDown() 
+{
+    world1.Release();
+}
 
 
 int main()
 {
     using namespace sim;
-    par_data.position = Position(0, 0, 0);
-    par_data.velocity = Velocity(1, 0, 0);
-    par_data.acceleration = Acceleration(0, -9.8, 0);
+    //par.position = Position(0, 0, 0);
+    //par.velocity = Velocity(1, 0, 0);
+    //par.acceleration = Acceleration(0, -9.8, 0);
 
-    par = Particle(par_data);
+    //par = Particle(par_data);
 
     const int screenWidth = 800;
     const int screenHeight = 450;
@@ -38,7 +80,6 @@ int main()
     camera.up = Vector3{ 0.0f, 1.0f, 0.0f };
     camera.fovy = 45.0f;
     camera.projection = CAMERA_PERSPECTIVE;
-
     int cameraMode = CAMERA_FIRST_PERSON;
 
 
@@ -47,11 +88,11 @@ int main()
 
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
 
+    SetUpWorld1();
+
 
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
-        // Update
-        //----------------------------------------------------------------------------------
         {
             UpdateCamera(&camera, CAMERA_FREE);
             const Matrix m = GetCameraMatrix(camera);
@@ -59,30 +100,53 @@ int main()
             //std::cout << -m.m2 << " " << -m.m6 << " " << -m.m10 << " " << std::endl;
             if (IsKeyPressed(KEY_SPACE))
             {
-                Projectile::Data proj_data;
-                proj_data.mass = 0.01f;
-                proj_data.particle_data.acceleration = Acceleration{ 0.0f,-9.8f,0.0f };
-                proj_data.particle_data.position = Position(camera.position.x, camera.position.y, camera.position.z);
+                Projectile proj = {};
+                //Projectile::Data proj_data;
 
-                Vector3D camera_front = Vector3D(m.m2, m.m6, m.m10) * -1;
-                proj_data.particle_data.velocity = Velocity(camera_front * 10);
+                proj.mass = 0.01f;
+                //proj.particle.acceleration = {};
+                proj.acceleration.y = -9.8f;
 
-                const Projectile proj = Projectile(proj_data);
+                //proj.particle.position = Position(camera.position.x, camera.position.y, camera.position.z);
+                //proj.particle.position = {};
+                proj.position.x = camera.position.x;
+                proj.position.y = camera.position.y;
+                proj.position.z = camera.position.z;
 
-                vector_projectile.push_back(proj);
+                //Vector3D front_vector = Vector3D(m.m2, m.m6, m.m10);
+                Vector3D camera_front = Vector3D(m.m2, m.m6, m.m10)* -1.0f;
+
+                proj.velocity = Velocity(camera_front * 10);
+
+                //const Projectile proj = Projectile(proj_data);
+
+                //vector_projectile.push_back(proj);
+                world1.AddParticle(proj);
             }
 
-            float dt = GetFrameTime();
-
-            for (sim::Particle& particle : vector_particle)
+            if (IsKeyPressed(KEY_R)) 
             {
-                Particle_Integrate(&particle, dt, IntegrateType::Symplectic_Euler);
+                world1.Reset();
             }
 
-            for (Projectile& projectile : vector_projectile)
+
             {
-                Particle_Integrate(&projectile.particle, dt, IntegrateType::Symplectic_Euler);
+                float dt = GetFrameTime();
+                world1.StepPhysic(dt);
             }
+
+            //for (sim::Particle& particle : vector_particle)
+            //{
+            //    integrate_particle(&particle, dt, Integration::Symplectic_Euler);
+            //}
+
+            //world.StepPhysic(dt, Integration::Symplectic_Euler);
+
+            //for (Projectile& projectile : vector_projectile)
+            //{
+            //    //Particle::Integrate(&projectile, dt, Integration::Symplectic_Euler);
+            //    projectile.Integrate(dt, Symplectic_Euler);
+            //}
             //Particle_Integrate(&par, dt, IntegrateType::Symplectic_Euler);
 
             //if (render_proj)
@@ -105,37 +169,23 @@ int main()
 
             DrawGrid(10, 1.0f);
 
-            DrawSphere(Vector3{ par.position.x,par.position.y,par.position.z }, 1.0f, BLUE);
-
             {
+                draw_particles();
 
-                for (Projectile& projectile : vector_projectile)
-                {
-                    const Position& pos = projectile.particle.position;
-                    DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 0.5f, RED);
-                }
                 //if (render_proj)
                 //{
                 //    const Position& pos = proj.particle.position;
                 //    DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 1.0f, RED);
                 //}
             }
-            //DrawSphere(Vector3(10,-5,0), 1.0f, RED);
 
             EndMode3D();
-
-            //DrawText("Welcome to the third dimension!", 10, 40, 20, DARKGRAY);
-
-            //DrawFPS(10, 10);
         }
 
         EndDrawing();
     }
 
-    // De-Initialization
-    //--------------------------------------------------------------------------------------
-    CloseWindow();        // Close window and OpenGL context
-    //--------------------------------------------------------------------------------------
+    CloseWindow();
 
     return 0;
 }
