@@ -33,29 +33,42 @@ namespace sim
     //    //float mass{};
     //};
 
+
     // Una clase en vez de struct, porque puede modificar sus propios datos con la integracion
     // Una funcion libre o un metodo estatico para integrar no tiene mucho sentido.
     // Ahora, un getter y un setter tiene sentido?
     // Tiene sentido cuando 
-    class Particle 
+    //class Particle 
+    //{
+    //    public:
+    //        Particle() = default;
+    //        //Particle(Position position, Velocity velocity = Velocity(), Acceleration acceleration = Acceleration());
+
+    //        void Integrate(double dt, IntegrationType integration_type);
+
+    //        // static methods(equivalent to free function actually)
+    //        //static void Integrate(Pointer<Particle>, float, Integration);
+    //    public:
+    //        Position position = {};
+    //        Velocity velocity = {};
+    //        Acceleration acceleration = {};
+    //        Mass mass = {};
+    //        //float mass{};
+    //
+    //};
+
+    struct Particle
     {
-        public:
-            Particle() = default;
-            //Particle(Position position, Velocity velocity = Velocity(), Acceleration acceleration = Acceleration());
+        Position position = {};
+        Velocity velocity = {};
+        Acceleration acceleration = {};
+        Mass mass = {};
 
-            void Integrate(double dt, IntegrationType integration_type);
-
-            // static methods(equivalent to free function actually)
-            //static void Integrate(Pointer<Particle>, float, Integration);
-        public:
-            Position position = {};
-            Velocity velocity = {};
-            Acceleration acceleration = {};
-            Mass mass = {};
-            //float mass{};
-    
+        static void integrate(Pointer<Particle>, double, IntegrationType);
     };
 
+    //void Particle_integrate(Pointer<Particle>, double, IntegrationType);
+    
     // Bastante inecesario esta herencia, creo
     //struct ParticleWithMass : public Particle
     //{

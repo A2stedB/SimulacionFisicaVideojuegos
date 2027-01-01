@@ -1,4 +1,10 @@
-﻿### 12-12-2026
+﻿### 29-12-2026
+Haber, hay 3 formas (hay mas) de abarcar esto
+- struct que solo contiene datos, y modificar sus datos mediante funciones definido en el mismo componente
+    - Si es mediante metodo estatico dentro del struct, se entiende que es similar a un metodo
+
+
+### 12-12-2026
 `Particle::Data` no tiene sentido, puede que sea mejor para organizar, pero a la hora de modificar es una carga mental mas, habria que modificar el Data tambien
 
 ### 21-11-2026

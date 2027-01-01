@@ -1,6 +1,11 @@
 ﻿#include "raylib.h"
 #include "Particle.h"
 #include "World.h"
+#include <crtdbg.h>
+#include "Distribution.h"
+
+#define _CRTDBG_MAP_ALLOC
+
 //#include <vector>
 
 using Projectile = sim::Particle;
@@ -21,7 +26,10 @@ namespace
 
     //ParticleGenerator generator = {};
 
-    sim::World world1 = {};
+    World world1 = World();
+
+    float generator_elapsed_time = 0;
+    float generator_next_generation_time = 0;
 };
 
 // All this can go into separate file???
@@ -54,14 +62,34 @@ void SetUpWorld1()
     world1.Initialise();
 }
 
-void ShutDown() 
+void ShutDownWorld1() 
 {
     world1.Release();
+}
+
+float get_next_generation_time()
+{
+    return 1.0f;
+}
+
+void random_particle(Pointer<Particle> sample,Pointer<Particle> particle)
+{
+    using namespace distribution;
+
+    particle->position.x = Uniform(sample->position.x - 10, sample->position.x + 10);
+    particle->position.y = Uniform(sample->position.y - 10, sample->position.y + 10);
+    particle->position.z = Uniform(sample->position.z - 10, sample->position.z + 10);
+
+    particle->velocity.x = Normal(sample->velocity.x,10);
+    particle->velocity.y = Normal(sample->velocity.y,10);
+    particle->velocity.z = Normal(sample->velocity.z,10);
 }
 
 
 int main()
 {
+    _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+    _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
     using namespace sim;
     //par.position = Position(0, 0, 0);
     //par.velocity = Velocity(1, 0, 0);
@@ -94,6 +122,8 @@ int main()
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
         {
+            float dt = GetFrameTime();
+
             UpdateCamera(&camera, CAMERA_FREE);
             const Matrix m = GetCameraMatrix(camera);
             //std::cout << camera.target.x << " " << camera.target.y << " " << camera.target.z << " " << std::endl;
@@ -130,8 +160,34 @@ int main()
             }
 
 
+            // Generator
             {
-                float dt = GetFrameTime();
+                generator_elapsed_time += dt;
+                if(generator_elapsed_time >= generator_next_generation_time)
+                {
+                    Position pos = Vector3D(10, 0, 0);
+                    generator_elapsed_time = 0;
+                    generator_next_generation_time = get_next_generation_time();
+
+                    Position generator_position = Vector3D(10, 0, 0);
+
+                    Particle sample{};
+                    sample.position = generator_position;
+                    sample.velocity = Vector3D(1, 0, 0);
+                    sample.acceleration = Vector3D(0, 0, 1);
+
+                    Particle new_particle{};
+
+                    random_particle(&sample, &new_particle);
+
+                    world1.AddParticle(new_particle);
+                }
+                
+
+            }
+
+
+            {
                 world1.StepPhysic(dt);
             }
 
@@ -171,12 +227,6 @@ int main()
 
             {
                 draw_particles();
-
-                //if (render_proj)
-                //{
-                //    const Position& pos = proj.particle.position;
-                //    DrawSphere(Vector3{ pos.x,pos.y,pos.z }, 1.0f, RED);
-                //}
             }
 
             EndMode3D();
@@ -186,6 +236,8 @@ int main()
     }
 
     CloseWindow();
+    ShutDownWorld1();
+    _CrtDumpMemoryLeaks();
 
     return 0;
 }

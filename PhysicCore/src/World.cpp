@@ -6,44 +6,55 @@
 
 using namespace sim;
 
+//World World::Create() 
+//{
+//	return World{};
+//}
+
 void World::Initialise()
 {
 	//Reset();
 
-	array_particles = new Particle[num_particle_limit]();
+	array_particle = new Particle[num_particle_limit]();
 }
-void sim::World::Release()
+
+void World::Release()
 {
-	delete[] array_particles;
-	array_particles = nullptr;
+	delete[] array_particle;
+	array_particle = nullptr;
 	//delete[] array_particle_generators;
 }
-void sim::World::Reset()
+
+void World::Reset()
 {
-	memset(array_particles, 0, num_particle_limit);
+	memset(array_particle, 0, num_particle_limit);
 	num_particle = 0;
 }
-void sim::World::StepPhysic(double dt)
+
+void World::StepPhysic(double dt)
 {
-	physic_time_accumulator += dt;
+	physic_time.accumulator += dt;
 
 	// Step the physics simulation in fixed timesteps
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
-	while (physic_time_accumulator >= physic_fixed_time_step)
+	while (physic_time.accumulator >= physic_time.step)
 	{
-		physic_time_accumulator -= physic_fixed_time_step;
+		physic_time.accumulator -= physic_time.step;
 		//SceneManager::instance().update(gFixedTimestep);
 		UpdateWorld(dt);
 	}
 }
-void sim::World::UpdateWorld(double dt)
+
+void World::UpdateWorld(double dt)
 {
-	for (int i = 0; i < num_particle; ++i) 
+	for (int i = 0; i < num_particle; ++i)
 	{
-		array_particles[i].Integrate(dt,Config::INTEGRATION);
+		//array_particle[i].Integrate(dt,Config::INTEGRATION);
+		Particle::integrate(&array_particle[i], dt, Config::INTEGRATION);
 	}
 }
-void sim::World::AddParticle(const Particle& particle)
+
+void World::AddParticle(const Particle& particle)
 {
 	// TODO: Handle the error case
 	if (num_particle >= num_particle_limit)
@@ -52,28 +63,35 @@ void sim::World::AddParticle(const Particle& particle)
 		return;
 	}
 
-	array_particles[num_particle] = particle;
+	Particle& par = array_particle[num_particle];
+	par.position = particle.position;
+	par.velocity = particle.velocity;
+	par.acceleration = particle.acceleration;
+	par.mass = particle.mass;
+
 	++num_particle;
 }
-Particle* sim::World::GetParticle(int index)
+
+Particle* World::GetParticle(int index)
 {
 	if(index >= num_particle)
 		return nullptr;
 
-	return &(array_particles[index]);
+	return &(array_particle[index]);
 }
-//void sim::world_initialize(World* world)
+
+//void world_initialize(World* world)
 //{
 //	world->array_particle = new sim::Particle[world->num_particle_cap]();
 //}
 //
-//void sim::world_release(World* world)
+//void world_release(World* world)
 //{
 //	delete world->array_particle;
 //	world->array_particle = nullptr;
 //}
 //
-//void sim::world_step_foward(World* world,float dt,Integration integration)
+//void world_step_foward(World* world,float dt,Integration integration)
 //{
 //	for (int i = 0; i < world->num_current_particle; ++i)
 //	{
@@ -155,7 +173,7 @@ Particle* sim::World::GetParticle(int index)
 //
 //void sim::World::release(World * world)
 //{
-//	delete world->array_particle;
+//	delete[] world->array_particle;
 //	world->array_particle = nullptr;
 //}
 //

@@ -3,11 +3,11 @@
 using namespace sim;
 
 
-float Config::FPS = 60.0;
-float Config::DAMPING_FACTOR = 0.99F;
+double Config::FPS = 60.0;
+double Config::DAMPING_FACTOR = 0.99;
 IntegrationType Config::INTEGRATION = Symplectic_Euler;
 
-float Config::GetFPS()
+double Config::GetFPS()
 {
 	return Config::FPS;
 }

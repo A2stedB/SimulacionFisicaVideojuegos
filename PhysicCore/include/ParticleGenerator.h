@@ -1,10 +1,23 @@
 ﻿#pragma once
 #include "Foundation.h"
 #include "Vector3D.h"
-#include "World.h"
+#include "Particle.h"
+//#include "World.h"
 
-namespace sim {
+namespace sim 
+{
+	struct World;
 
+	struct ParticleGenerator
+	{
+		Particle sample = {};
+		Position position = {};
+		Function<float> fn_next_spawn_time = { nullptr };
+		Function<void, Pointer<Particle>> fn_randomize_particle_property = { nullptr };
+
+		float time_elapsed = {};
+		float time_next_generation = {};
+	};
 	//struct Particle;
 
 	//class ParticleGenerator

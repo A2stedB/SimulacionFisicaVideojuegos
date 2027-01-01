@@ -266,7 +266,7 @@
     <ClCompile Include="src\Distribution.cpp" />
     <ClCompile Include="src\Vector3D.cpp" />
     <ClCompile Include="src\World.cpp" />
-    <ClCompile Include="src\Particle_Generator.cpp" />
+    <ClCompile Include="src\ParticleGenerator.cpp" />
     <ClCompile Include="src\Particle.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -277,7 +277,7 @@
     <ClInclude Include="include\Integration.h" />
     <ClInclude Include="include\Particle.h" />
     <ClInclude Include="include\Particle_System.h" />
-    <ClInclude Include="include\Particle_Generator.h" />
+    <ClInclude Include="include\ParticleGenerator.h" />
     <ClInclude Include="include\Timer.h" />
     <ClInclude Include="include\World.h" />
     <ClInclude Include="Scene\EmptyScene.h" />

@@ -1,10 +1,11 @@
 ﻿#pragma once
 // #include "Integration.h"
 #include "Config.h"
+//#include "Particle.h"
 
 namespace sim
 {
-    class Particle;
+    struct Particle;
     class IntegrationType;
     class ParticleGenerator;
 
@@ -13,21 +14,19 @@ namespace sim
         enum
         {
             DEFAULT_NUM_PARTICLE_LIMIT = 9068,
-            DEFAULT_NUM_PARTICLE_GENERATOR = 10
+            //DEFAULT_NUM_PARTICLE_GENERATOR = 10
         };
 
-        Particle* array_particles = { nullptr };
+        Particle* array_particle = { nullptr };
         int num_particle_limit = { DEFAULT_NUM_PARTICLE_LIMIT };
         int num_particle = { 0 };
 
-        //ParticleGenerator* array_particle_generators = { nullptr };
-        //int num_particle_generator_limit = { DEFAULT_NUM_PARTICLE_GENERATOR };
-        //int num_particle_generator = { 0 };
+        struct 
+        {
+            double accumulator = {0};
+            double step = {1.0 / Config::FPS};
 
-        double physic_time_accumulator = {0};
-        double physic_fixed_time_step = {1 / Config::FPS};
-
-        World() = default;
+        } physic_time;
 
         void Initialise();
         void Release();
@@ -36,8 +35,40 @@ namespace sim
         void UpdateWorld(double);
         void AddParticle(const Particle&);
         Particle* GetParticle(int);
-
     };
+
+    //class World
+    //{
+    //public:
+    //    enum
+    //    {
+    //        DEFAULT_NUM_PARTICLE_LIMIT = 9068,
+    //        //DEFAULT_NUM_PARTICLE_GENERATOR = 10
+    //    };
+    //public:
+
+    //    World() = default;
+
+    //    void Initialise();
+    //    void Release();
+    //    void Reset();
+    //    void StepPhysic(double);
+    //    void UpdateWorld(double);
+    //    void AddParticle(const Particle&);
+    //    Particle* GetParticle(int);
+    //private:
+    //    int num_particle_limit = { DEFAULT_NUM_PARTICLE_LIMIT };
+    //    int num_particle = { 0 };
+    //    Particle* array_particle = { nullptr };
+
+    //    double physic_time_accumulator = {0};
+    //    double physic_fixed_time_step = {1.0 / Config::FPS};
+    //};
+
+    //struct World 
+    //{
+
+    //};
 
     // La forma de struct normal con funciones
     //struct World 

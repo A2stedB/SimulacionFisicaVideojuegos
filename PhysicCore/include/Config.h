@@ -7,9 +7,9 @@ namespace sim
 
 	struct Config 
 	{
-		static float FPS;
-		static float GetFPS();
-		static float DAMPING_FACTOR;
+		static double FPS;
+		static double GetFPS();
+		static double DAMPING_FACTOR;
 		static IntegrationType INTEGRATION;
 	};
 }

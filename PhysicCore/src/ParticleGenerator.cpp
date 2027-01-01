@@ -1,4 +1,4 @@
-﻿#include "Particle_Generator.h"
+﻿#include "ParticleGenerator.h"
 #include "Particle.h"
 
 //void sim::ParticleGenerator::set_position(const Position & position)
